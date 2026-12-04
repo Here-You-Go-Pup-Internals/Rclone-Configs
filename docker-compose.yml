@@ -1,3 +1,8 @@
+# Every sync the NAS runs. Services share the rclone-sync image; each one
+# polls its remote and mirrors it into a local folder.
+#
+# RCLONE_FLAGS defaults to --size-only (see sync.sh); set it empty to compare
+# by modification time as well.
 services:
   rclone-sync:
     build: .
@@ -8,6 +13,7 @@ services:
       - "RCLONE_REMOTE=gdrive:"
       - "RCLONE_SYNC_PATH=/sync"
       - "POLL_INTERVAL=60"
+      - "RCLONE_FLAGS="
     volumes:
       # Mount your rclone config directory (contains rclone.conf)
       - /root/.config/rclone:/config:ro
@@ -22,9 +28,33 @@ services:
     environment:
       - "RCLONE_REMOTE=gdrive_buckles:"
       - "RCLONE_SYNC_PATH=/sync_buckles"
-      - "POLL_INTERVAL=60"
+      - "POLL_INTERVAL=900"
     volumes:
-      # Mount your rclone config directory (contains rclone.conf)
       - /home/HYGP_ADMIN/.config/rclone:/config:ro
-      # Mount the local directory where Google Drive contents will be synced
       - /volume2/NAS_GoogleBuckles:/sync_buckles
+
+  rclone-sync-aws-patterns:
+    build: .
+    image: rclone-sync:latest
+    container_name: rclone-aws-sync
+    restart: unless-stopped
+    environment:
+      - "RCLONE_REMOTE=S3patterns:hygpy-graphics-data/patterns"
+      - "RCLONE_SYNC_PATH=/sync_aws"
+      - "POLL_INTERVAL=900"
+    volumes:
+      - /home/HYGP_ADMIN/.config/rclone:/config:ro
+      - /volume2/NAS_AwsHYGP/hygpy-graphics-data/patterns:/sync_aws
+
+  rclone-sync-aws-productionfiles:
+    build: .
+    image: rclone-sync:latest
+    container_name: rclone-aws-productionfiles-sync
+    restart: unless-stopped
+    environment:
+      - "RCLONE_REMOTE=S3patterns:hygpy-graphics-data/ProductionFiles"
+      - "RCLONE_SYNC_PATH=/sync_aws_productionfiles"
+      - "POLL_INTERVAL=900"
+    volumes:
+      - /home/HYGP_ADMIN/.config/rclone:/config:ro
+      - /volume2/NAS_AwsHYGP/hygpy-graphics-data/ProductionFiles:/sync_aws_productionfiles

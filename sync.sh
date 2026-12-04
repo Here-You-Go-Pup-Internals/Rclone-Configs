@@ -27,7 +27,8 @@ source utils.sh
 # RCLONE_CMD: The sync command and arguments:
 ## (This syncs FROM remote TO local - reversed from original script):
 ## (Consider using other modes like `bisync` for two-way sync [see `man rclone` for details]):
-RCLONE_CMD="rclone -v sync ${RCLONE_REMOTE} ${RCLONE_SYNC_PATH}"
+RCLONE_FLAGS=${RCLONE_FLAGS-"--size-only"}
+RCLONE_CMD="rclone -v sync ${RCLONE_REMOTE} ${RCLONE_SYNC_PATH} ${RCLONE_FLAGS}"
 
 # WATCH_EVENTS: Not used in polling mode (kept for compatibility)
 WATCH_EVENTS="modify,delete,create,move"
@@ -66,7 +67,7 @@ rclone_sync() {
 
         # Check if there are changes using rclone check
         echo "Checking for remote changes..."
-        if ! rclone check ${RCLONE_REMOTE} ${RCLONE_SYNC_PATH} --one-way --quiet 2>/dev/null; then
+        if ! rclone check ${RCLONE_REMOTE} ${RCLONE_SYNC_PATH} --one-way ${RCLONE_FLAGS} --quiet 2>/dev/null; then
             echo "Changes detected, syncing..."
             if ${RCLONE_CMD}; then
                 notify "Synchronized new changes from remote"
