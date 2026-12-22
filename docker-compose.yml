@@ -29,6 +29,9 @@ services:
       - "RCLONE_REMOTE=gdrive_buckles:"
       - "RCLONE_SYNC_PATH=/sync_buckles"
       - "POLL_INTERVAL=900"
+      # Google flags this PDF as malware and refuses the download; the error
+      # also stops rclone deleting files that were removed from Drive.
+      - "RCLONE_EXCLUDE=/MachineSetupFiles/OldFiles/FiberLaser/Store_HYGP/USB STICKS/CO2 GALVO FROM OVLASER/Equipment manual/English instruction.pdf"
     volumes:
       - /home/HYGP_ADMIN/.config/rclone:/config:ro
       - /volume2/NAS_GoogleBuckles:/sync_buckles
